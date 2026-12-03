@@ -33,7 +33,7 @@ Worked example, from the title screen: with the letters **CREATION**, ✓ REACTI
 
 ## How to reproduce the screenshots
 
-The four PNGs in `screenshots/` (1440×900, first by name is the cover) are real captures of the game running in a desktop browser, taken by driving the actual game:
+The four PNGs in `screenshots/` (1280×800, first by name is the cover) are real captures of the game running in a desktop browser, taken by driving the actual game:
 
 1. `01-title.png` — open `game/index.html` and capture the title screen without pressing anything.
 2. `02-round-in-progress.png` — start the game, submit CREATION, REACTION, CAT and TRAIN (score 162), then type `creat` into the box so the letter tiles light up, and capture.

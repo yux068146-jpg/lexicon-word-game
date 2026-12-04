@@ -5,8 +5,12 @@
 // summary the judge reads, with the vendored make.fun library. LEXICON gives every player the
 // same three fixed letter sets (CREATION, TRIANGLE, SUNLIGHT), 60 seconds per round: type as
 // many real English words as you can build from the letters, each letter used at most as many
-// times as it appears; longer words score length × length. It has a title screen with a worked
-// example, three rounds, round summaries, a final score with a grade and a play-again restart.
+// times as it appears; longer words score length × length. Its word lists are complete — every
+// real English word each round's letters can form (745 words across the 3 rounds) — and it adds
+// streak bonuses for back-to-back finds, a +15 bonus for words of 7+ letters, three 20-point
+// hints per round, WebAudio sound effects with a mute toggle, and a found/total count with a
+// completion percentage after every round. It has a title screen with a worked example, three
+// rounds, round summaries, a final score with a grade and a play-again restart.
 // The 4 PNG screenshots in screenshots/ are real captures of the game being played (the first
 // by name is the cover).
 //

@@ -37,6 +37,8 @@
   }
   .btn:active{ transform:translateY(4px); box-shadow:0 4px 0 #c9a227; }
   .btn.secondary{ background:transparent; color:var(--ink); border:2px solid rgba(255,255,255,.35); box-shadow:none; }
+  .btn.small{ padding:14px 16px; font-size:15px; }
+  .btn:disabled{ opacity:.45; cursor:default; }
   .center{ text-align:center; }
   .howto{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:22px 0; }
   .howto div{ background:rgba(255,255,255,.06); border-radius:14px; padding:14px; font-size:14px; color:var(--muted); }
@@ -46,6 +48,8 @@
   .hud{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
   .pill{ background:rgba(255,255,255,.08); padding:8px 14px; border-radius:999px; font-weight:700; }
   .pill b{ color:var(--accent); }
+  .pill.streak b{ color:#ff9d5c; }
+  .pill.icon{ cursor:pointer; border:0; color:var(--ink); font-size:16px; }
   .timerbar{ height:12px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; margin:10px 0 18px; }
   .timerbar i{ display:block; height:100%; background:linear-gradient(90deg, var(--accent2), var(--accent)); width:100%; transition:width .25s linear; }
   .timerbar.low i{ background:var(--bad); }
@@ -57,7 +61,7 @@
   }
   .tile.used{ background:var(--accent); box-shadow:0 5px 0 #c9a227; }
   @media (max-width:520px){ .tile{ width:42px; height:50px; font-size:22px; } }
-  form.play{ display:flex; gap:10px; }
+  form.play{ display:flex; gap:10px; flex-wrap:wrap; }
   input[type=text]{
     flex:1; font:inherit; font-size:24px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
     padding:14px 16px; border-radius:14px; border:2px solid rgba(255,255,255,.25); background:#0d1022; color:var(--ink); outline:none;
@@ -65,10 +69,13 @@
   input[type=text]:focus{ border-color:var(--accent); }
   .feedback{ min-height:28px; text-align:center; font-weight:800; margin:12px 0 4px; font-size:17px; }
   .feedback.good{ color:var(--good); } .feedback.bad{ color:var(--bad); }
+  .feedback.epic{ color:var(--accent); animation:pop .45s ease; }
+  @keyframes pop{ 0%{transform:scale(1)} 40%{transform:scale(1.18)} 100%{transform:scale(1)} }
   .found{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
   .chip{ background:rgba(110,231,200,.16); border:1px solid rgba(110,231,200,.45); color:#d9fff4;
          padding:6px 10px; border-radius:999px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:14px; }
   .chip small{ color:var(--accent); margin-left:4px; }
+  .chip.epic{ background:rgba(255,216,77,.18); border-color:var(--accent); color:#fff3c4; }
   .score-big{ font-size:64px; font-weight:900; text-align:center; color:var(--accent); }
   .grade{ text-align:center; font-size:22px; font-weight:800; margin-bottom:10px; }
   .muted{ color:var(--muted); text-align:center; }
@@ -85,13 +92,17 @@
     <p class="tagline">How many real words are hiding inside one big word?</p>
     <p class="rule">In each round you get <b>one set of letters</b>. Type as many real English words
       (3+ letters) as you can build from them before time runs out. <b>Every letter may be used at most
-      as many times as it appears.</b></p>
+      as many times as it appears.</b> The word list is complete: if a word can be built from the
+      letters and it is a real English word, it counts.</p>
     <p class="rule" style="font-size:15px;color:var(--muted)">Example — letters <b>CREATION</b>:
       ✓ REACTION, CAT, TRAIN &nbsp;·&nbsp; ✗ NATION (needs two N's, there is only one) &nbsp;·&nbsp; each word counts only once</p>
     <div class="howto">
       <div><b>⌨️ Type + Enter</b>Type a word and press Enter. Valid words score, anything else is rejected — no penalty, just lost seconds.</div>
-      <div><b>🏆 Longer = more</b>Points = letters × letters. A 3-letter word scores 9, a 6-letter word scores 36, the full word scores big.</div>
+      <div><b>🏆 Longer = more</b>Points = letters × letters. A 3-letter word scores 9, a 6-letter word scores 36, the full word scores big. Words of 7+ letters earn a +15 long-word bonus.</div>
+      <div><b>🔥 Streaks pay</b>Find words back to back without a miss and a streak bonus grows on top — the 3rd word in a row adds +3, the 4th +6, up to +15.</div>
+      <div><b>💡 Stuck? Hint</b>Three hints per round reveal a word that is still hiding — each costs 20 points, so spend them late, not early.</div>
       <div><b>🎯 Pure skill</b>Everyone plays the exact same 3 letter sets, in the same order. No dice, no luck — just vocabulary and speed.</div>
+      <div><b>📊 Know your score</b>Every round ends with how many of the possible words you found — 745 real words are hiding across the 3 rounds. How close can you get?</div>
     </div>
     <div class="center">
       <button class="btn" id="btn-start">▶ &nbsp;Start Game</button>
@@ -105,13 +116,16 @@
       <span class="pill">Round <b id="hud-round">1 / 3</b></span>
       <span class="pill">Score <b id="hud-score">0</b></span>
       <span class="pill">Found <b id="hud-found">0</b></span>
+      <span class="pill streak hidden" id="hud-streak">🔥 <b>×0</b></span>
       <span class="pill">⏱ <b id="hud-time">60</b>s</span>
+      <button class="pill icon" id="btn-sound" type="button" title="Sound on/off">🔊</button>
     </div>
     <div class="timerbar" id="timerbar"><i id="timerfill"></i></div>
     <div class="tiles" id="tiles"></div>
     <form class="play" id="play-form" autocomplete="off">
       <input type="text" id="word-input" placeholder="TYPE A WORD…" maxlength="10" aria-label="Type a word">
       <button class="btn" type="button" id="btn-enter">Enter ↵</button>
+      <button class="btn secondary small" type="button" id="btn-hint">💡 Hint −20</button>
     </form>
     <div class="feedback" id="feedback">Find a word!</div>
     <div class="found" id="found-list"></div>
@@ -144,100 +158,20 @@
 </div>
 <script>
 "use strict";
-/* ================= Dictionary =================
-   A curated list of common English words. A guess scores only if it is in
-   this list AND can be built from the round's letters. */
-const DICTIONARY = new Set((
-"act action actor aero air alien align aloe alone alter altar altercation ancient angle angel angry " +
-"animal ant ante anti ape arc are area argon arise art article artist ate atom aunt aurora cane canoe " +
-"canon care caret cart case cast cat cater cation cent certain chain chair chant chaos chart cheat " +
-"coast coat coin cone core corn corner correct cost cot council count creation creative creator creature " +
-"credit crime crisis critic crop cross crane create react reaction ratio ration nation ocean once one " +
-"ear earn earth east eat eaten era error icon iron near neat note notice notion ocean oil old omen " +
-"once onion only open opera orange organ origin other race rain rant rate reach react read real reason " +
-"rice riot rite river road roar roast root rose rotate route tan tar tea tear ten tie tier tire tone " +
-"torn trace track trade trail train trait trance tree trio notice " +
-"triangle integral alert alter angle angel ant gain gait game gate gear giant gift girl give glad " +
-"glare glass glide glean glen grin grit grain grant grape great green greet grin tail talk tall tank " +
-"target tea tear ten tie tiger tile time tin tire trail train trait triangle trial tribe trick grin " +
-"late later latin learn least leg legal lent lie lien life lift light like line linger lint lion list " +
-"sunlight light night sight slight sling sting string thing thin this lust list lost lung lunch unit " +
-"unite until suit slug slung snug sung sunlight insight hilts guilt built quilt hunt hut shut thus " +
-"thug gust gusty dusty rust trust truth try tune turn twin type ugly under union unique unity " +
-"sun nut gun gunner run running fun funny bun sunny pun punish publish push pull full bull dull " +
-"the and for are but not you all any can had her was one our out day get has him his how man new now " +
-"see two way who did its let put say she too use word words play game time year people take know " +
-"good goodly gold hold told fold sold cold bold mold world would could should about above across " +
-"again against almost alone along already also although always among another answer appear apple apply " +
-"area argue arm army around arrive ask baby back bad ball bank bar base basic bear beat beauty become " +
-"bed before begin behind believe bell below best better between big bird bit black block blood blow " +
-"blue board body book both box boy bring brother brown build busy but buy call calm came camp can " +
-"capital captain car card care carry case catch cause center century certain chair chance change " +
-"character charge chart check chick chief child choose circle city class clear climb clock close " +
-"cloud coast cold collect colony color column come common company compare condition connect consider " +
-"contain continue control cook cool copy corn corner correct cost cotton could count country course " +
-"cover create cross crowd current cut dance dark day dead deal dear death decide deep degree design " +
-"develop dictionary differ direct discover discuss distant divide doctor does dog dollar done door " +
-"down draw dream dress drive drop dry duck during each early earth ease east easy eat edge effect " +
-"egg eight either electric element else end enemy energy engine enjoy enough enter equal equate " +
-"especially even evening event every exact example except excite exercise expect experience experiment " +
-"eye face fact fair fall family famous far farm fast father fear feel feet fell fellow few field " +
-"fig fight figure fill final find fine finger finish fire first fish five floor flow fly follow food " +
-"foot for force forest form forward found four fraction free friend from front fruit full fun game " +
-"garden gas gather general get girl give glad glass go gold gone good govern great green ground " +
-"group grow guess guide gun had hair half hand happen happy hard has hat have he head hear heart " +
-"heat heavy held help her here high hill him his history hit hold hole home hope horse hot hour house " +
-"how huge human hundred hunt hurry ice idea imagine inch include increase indicate industry insect " +
-"instrument interest invent iron island it job join joy jump just keep key kill kind king know land " +
-"language large last late laugh law lay lead learn least leave led left leg length less let letter " +
-"level lie life lift light like line liquid list listen little live locate log lone long look lost " +
-"loud love low machine made magnet main major make man many map mark market mass master match " +
-"material matter may me mean measure meat meet melody member men metal method middle might mile " +
-"milk million mind mine minute miss mix modern molecule moment money month moon more morning most " +
-"mother motion mount mouth move much music must my name nation natural near necessary neck need " +
-"neighbor never new next night nine no noise noon nor north nose note nothing notice noun now " +
-"number object observe occur ocean of off offer office often oh oil old on once one only open " +
-"operate opposite or orange order organ other our out over own oxygen page pair paper paragraph " +
-"parent part particular party pass past path pattern pay people per perhaps period person phrase " +
-"picked picture piece pig plan plane planet plant play please plural poem point poor popular " +
-"position possible post pound power practice prepare present press pretty print probable problem " +
-"process produce product proper property protect prove provide pull push put quart question quick " +
-"quiet quite quotient race radio rail rain raise ran range rather reach read ready real reason " +
-"receive record red region remember repeat reply represent rest result rich ride right ring rise " +
-"river road rock roll room root rope rose round row rub rule run safe said sail salt same sand " +
-"save say scale science score sea search season seat second section see seed seem segment select " +
-"self sell send sense sent sentence separate serve set settle seven several shall shape share sharp " +
-"she sheet shell shine shoe shop short should shout show side sight sign silent silver similar " +
-"simple since sing single sister sit six size skill skin sky sleep slip slow small smell smile snow " +
-"so soft soil solar sold soldier solution solve some son song soon sound south space speak special " +
-"speed spell spend spoke spot spring square stand star start state station stay steam steel step " +
-"stick still stone stood stop store story straight strange stream street string strong student " +
-"study subject substance subtract success such sudden suffix sugar suggest suit summer sun supply " +
-"sure surface surprise swim syllable symbol system table tail take talk tall teach team tear " +
-"tell ten term test than thank that the their them then there these they thick thin thing think " +
-"third this those though thought thousand three through throw thus tie time tiny tire to together " +
-"told tone too took tool top total touch toward town track trade train travel tree triangle trick " +
-"trip trouble truck true try tube turn twenty two type under unit until up us use usual valley " +
-"value various verb very view village visit voice vowel wait walk wall want war warm was wash watch " +
-"water wave way we wear weather week weight well went were west wet what wheel when where which " +
-"while white who whole whose why wide wife wild will win wind window wing winter wire wish with " +
-"woman women wonder wood word work world would write written wrong wrote yard year yellow yes yet " +
-"you young your").split(/\s+/).filter(Boolean));
-/* Extra words added after play-testing found valid words being rejected
-   (e.g. RELATING, RETINA, RAT for the TRIANGLE round). */
-const EXTRA_WORDS = (
-"relating alerting latrine aligner tangier granite ingrate retinal reliant retail retain linear nailer gratin linter argent garnet gainer regain tangle rat retina ratine " +
-"rag nag lag tag gel era are air ale age ate eat rant rent rang tang glen lean lane late tale teal lien lint tile gale gait gear rite trig girl " +
-"ace net oat rot toe ton acre taco into nice tare cite orca rote gal gin nail rage rein grate lain rile gut hug sin tug lit lug nil ugh " +
-"enactor cornea erotic recant atonic crater cater crate caret recitation acetone " +
-"hustling lusting sunlit insult glints glint thigh gilt guilts luting lints units suing using shunt hunts guts nuts hint hits silt " +
-"abandon ability able abolish absent absorb abstract absurd abuse access accident accompany account accuse achieve acid acknowledge acquire across action active activity actor actress acute adapt addition address adjust admire admission admit adopt advance advantage adventure advertise advice advise aerial affair affect afford afraid after afternoon again age agency agenda agent ago agree agreement ahead aid aim air alarm album alcohol alert alike alive alley allow ally almost alone alphabet already also alter always amazed amount amuse analysis ancient anger angle angry animal announce annual another answer anticipate anxious any apart apology apparent appeal appear apple application apply appointment appreciate approach appropriate approve april architect area argue arise armed army arrange arrest arrive arrow art article artificial artist ashamed aside asleep aspect assess asset assign assist associate assume assure athlete atmosphere attach attack attempt attend attention attract audience author automatic autumn available average avoid awake award aware awful " +
-"baby bachelor back bacon badge badly bag bake balance ball ban banana band bank bar bare bargain barn base basic basket bath battle bay beach beam bear beard beast beat beauty become bed bee beef before beg behave behind belief bell belong below belt bench bend benefit beside best bet better beyond bible bid big bike bill billion biology bird birth bit bite bitter black blade blame blank blast bleed bless blind block blood blow blue board boat body boil bold bolt bomb bond bone bonus book boost boot border boring born borrow boss bother bottle bottom bounce bound bowl brain branch brave bread break breath breeze brick bridge brief bright bring broad broke brother brow brush bubble bucket budget bug build bulk bull bullet bunch burden burn burst bury bus bush business busy butter button buy buyer " +
-"cabinet cable cage cake calculate calendar calm camera camp campaign campus can cancel cancer candidate candle cap capable capital captain car carbon card care career careful carpet carry cart case cash cast castle casual cat catalog catch cattle cause cease ceiling celebrate cell cent center central century cereal certain chain chair chairman challenge champion chance channel chaos chapter character charge charity chart chase cheap check cheese chemical chest chicken chief child choice choose church cigarette circle circumstance citizen city civil claim class classic classroom clear clearly clerk clever click client climate climb clinic clock close cloth clothing cloud club clue coach coast coat code coffee cold collapse colleague collect college colony color column combat come comedy comfort comfortable command comment commercial common communicate community company compare competition complain complete complex complicate compose computer concentrate concept concern concert condition conduct conference confidence confirm conflict confuse congratulate connect conscious consider consist constant construct consult contact contain contemporary content contest context continent continue contract control convenient conversation convert cook cool cope copy core corn corner corporate correct cost cotton couch could council count county couple course court cousin cover crack craft crash crazy cream create credit crew crime crisis criterion critic crop cross crowd crucial cry cultural culture cup cure curious current curtain curve custom customer cut cycle " +
-"daily damage dance danger dare dark data date daughter dawn dead deal dealer dear death debate debt decade decide decision declare decline deep deer defeat defend defendant define degree delay deliver demand democracy democratic demonstrate deny department depend deposit depression depth deputy derive describe desert deserve design desk desperate destroy detail detect develop device devil diagram dial diamond diary die diet differ difficult dig digital dimension dining direct direction dirt dirty disabled disagree disappear disaster discipline discount discover discuss disease dish dismiss display distance distant distinct distribute district divide doctor document dog dollar domestic dominant door dose double doubt dough down dozen draft drag drain drama draw dream dress drift drink drive driver drop drum dry duck due dull dust duty " +
-"each eager ear early earn earth ease easily east easy eat economic economy edge edit education effect efficient effort egg eight either elder elect electric electronic element elephant else elsewhere email embrace emerge emotion emphasis employ empty enable encounter end enemy energy enforce engage engine engineer english enhance enjoy enormous enough ensure enter entire entrance entry environment episode equal equipment era error escape especially essay essential establish estate estimate ethics evaluate even evening event eventually every evidence evil exact exam example exceed excellent except exchange excite excuse executive exercise exhibit exist exit expand expect expense experience experiment expert explain explosion export expose express extend extra eye " +
-"fabric face facility fact factor factory fade fail fair faith fall false familiar famous fan fancy far farm fashion fast fat fate father fault favor favorite fear feature federal fee feed feel fellow female fence festival few fiber fiction field fierce fifth fight figure file fill film final finance find fine finger finish fire firm first fiscal fish fishing fit fitness fix flag flame flash flat flavor flee flesh flight float flood floor flour flow fluent fly focus fog fold folk follow food fool foot forbid force forecast foreign forest forever forget form formal former forth fortune forward found foundation fraction frame framework free freedom freeze frequent fresh friend friendly frog from front frost fruit fuel full fun function fund fundamental funny fur furniture further future").split(/\s+/).filter(Boolean);
-for (const w of EXTRA_WORDS) DICTIONARY.add(w);
+/* ================= Word lists =================
+   Every real English word that can be built from each round's letters
+   (3+ letters, each letter used at most as many times as it appears),
+   computed offline from a full English word-game lexicon (ENABLE) and
+   stored per round as one space-separated string. A guess scores if it
+   is in the round's list — the lists are complete, so a real word that
+   fits the letters is never turned away. */
+const ROUND_WORDS = [
+"ace acetin acne aconite acorn acre act actin action actor aeon aeonic aero ain air airn airt ait ane ani anoretic ant ante anti antic antre aortic arc arco are areic aroint art ate atone atoner atonic cain cairn can cane caner canoe cant canter canto cantor car care caret carn carnet carnie carotin cart carte carton cat cate cater cation cent cento centra ceratin ceria cero certain ciao cine cire cite citer citron coat coater coati coin coiner cointer coir con cone coni conte contra cor core coria corn cornea cornet cortin cot cotan cote crane crate craton creatin creation cretin crone ear earn eat enact enactor enatic eon era erica ern erotic erotica eta etic etna ice icon inert inter into intro ion iota irate ire iron irone nacre nae narc narco naric near neat nectar net nice nicer nit nite niter nitre nitro noetic noir nor nori noria norite not nota note noter notice noticer oar oat oaten oater oca ocean ocrea octan octane once one ontic ora orate orc orca orcein orcin ore orient ornate ort otic race racon rain ran rance rani rant rat rate ratine ratio ration rato react reaction rec recant recoin recon recta recti recto rei rein rent ret retain retia retina ria riant rice rin riot rite roan roc roe rot rota rote roti tace taco tae tain tan tanrec tao tar tare tarn taro taroc tea tear ten tenia tenor terai tern tic tie tier tin tine tinea tire tiro toe toea ton tone toner tonic tonier tor tora torc tore tori toric torn trace train trance triac trice trine trio trona trone",
+"age agent ager agile agin aglet aiglet aigret ail ain air airn airt ait ale alert alerting algin alien align aligner aline aliner alit alt alter altering ane angel anger angle angler ani anil anile ant ante anti antler antre are argent argil argle ariel aril art artel ate atingle ear earing earl earn eat eating egal elain elan elating elint engirt engrail entail era erg ern eta etna gaen gain gainer gait gaiter gal gale gan gane gar garnet garni gat gate gear gel gelant gelati gelatin gelt gen genial genital gent gentil get geta giant gilt gin girl girn girt git glair glaire glare glean glen glia glint gnar gnarl gnat grail grain gran granite grant grat grate gratin gratine great grin grit inert ingate ingle ingrate inlet integral inter irate ire lag lager lain lair lane lang lar large lari larine lat late laten later lati latrine lea lean leant lear learn learnt leg legit lei lent let liane liang liar lie lien lier ligan ligate liger lin linage line linear liner ling linga linger lint linter lira lire lit lite liter litre nae nag nail nailer nargile near neat net nil nit nite niter nitre rag rage ragi rail rain rale ran rang range rani rant rat rate ratel ratine rating ratlin ratline reagin real realign reg regain regal regilt regina reginal regna regnal rei reign rein relating reliant relit renail renal renig rent rental ret retag retail retain retia retial retina retinal ria rial riant riel rig rile rin ring ringlet rite tae tael tag tail tailer tain tale taler tali tan tang tangier tangle tangler tanglier tar tare targe taring tarn tea teal tear tearing teg tel tela telia ten tenail tenia terai terga tergal tern tie tier tiger til tile tiler tin tine tinea tineal ting tinge tingle tingler tire tirl tragi trail train trenail triage trial triangle trig trinal trine",
+"gilt gilts gin gins gist git gits glint glints glut gluts gnu gnus guilt guilts gul guls gun guns gush gust gut guts hilt hilts hilus hin hins hint hints his hist hit hits hug hugs hun hung huns hunt hunts hustling hut huts iglu iglus ins insult its light lights lin ling lings lins lint lints lis list lit lits lug lugs lung lungi lungis lungs lunt lunts lush lushing lust lusting luting lutings nigh nighs night nights nil nils nit nits nth nus nut nuts shin shul shun shunt shut shuting sigh sight sign silt sin sing sinh sit sith slight sling slit slug sluing slung snit snug sting stun stung sugh suing suit sun sung sunlight sunlit thin thing things thins this thug thugs thus til tils tin ting tings tins tis tug tugs tui tuis tun tung tungs tuns tush tushing ugh ughs unit units unlit uns until using uts"
+];
+const ROUND_SETS = ROUND_WORDS.map(s => new Set(s.split(" ")));
+const TOTAL_WORDS = ROUND_SETS.reduce((n, s) => n + s.size, 0);
 
 /* ================= Rounds (fixed for everyone = fair) ================= */
 const ROUNDS = [
@@ -246,6 +180,8 @@ const ROUNDS = [
   { letters: "SUNLIGHT", seconds: 60 }
 ];
 const MIN_LEN = 3;
+const HINT_COST = 20, HINTS_PER_ROUND = 3;
+const LONG_WORD_LEN = 7, LONG_WORD_BONUS = 15;
 
 function letterCounts(str){
   const m = {};
@@ -261,6 +197,7 @@ function canForm(word, letters){
   return true;
 }
 function pointsFor(word){ return word.length * word.length; }
+function streakBonus(streak){ return streak >= 3 ? Math.min((streak - 2) * 3, 15) : 0; }
 function gradeFor(total){
   if (total >= 700) return "S — Lexicon Legend!";
   if (total >= 500) return "A — Word Wizard!";
@@ -269,31 +206,63 @@ function gradeFor(total){
   return "D — The words are still hiding… try again!";
 }
 
+/* ================= Sound (WebAudio, no external files) ================= */
+let audioCtx = null, soundOn = true;
+function ac(){
+  if (!audioCtx){
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, delay, dur, type, vol){
+  if (!soundOn) return;
+  const ctx = ac(); if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol || 0.07, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+const sndAccept = () => { tone(660, 0, .09); tone(880, .07, .12); };
+const sndLong   = () => { tone(523, 0, .1); tone(659, .06, .1); tone(784, .12, .1); tone(1047, .18, .16); };
+const sndReject = () => { tone(150, 0, .15, "square", 0.045); };
+const sndTick   = () => { tone(1200, 0, .03, "sine", 0.018); };
+const sndRound  = () => { tone(392, 0, .12); tone(523, .1, .12); tone(659, .2, .18); };
+const sndFinal  = () => { tone(523, 0, .12); tone(659, .1, .12); tone(784, .2, .12); tone(1047, .3, .14); tone(1319, .42, .22); };
+
 /* ================= State ================= */
 let roundIdx = 0, score = 0, timeLeft = 0, timerId = null;
-let foundThisRound = new Set(), foundAll = [];
+let foundThisRound = new Set(), foundAll = [], foundPts = [];
+let streak = 0, hintsLeft = HINTS_PER_ROUND, lastTickSecond = -1;
+let roundBase = 0, roundBonusTotal = 0;
 
 const $ = id => document.getElementById(id);
 const screens = ["screen-title","screen-game","screen-round","screen-final"];
 function show(id){ screens.forEach(s => $(s).classList.toggle("hidden", s !== id)); }
 
 function startGame(){
-  roundIdx = 0; score = 0; foundAll = [];
+  roundIdx = 0; score = 0; foundAll = []; foundPts = [];
   startRound();
 }
 function startRound(){
   foundThisRound = new Set();
+  streak = 0; hintsLeft = HINTS_PER_ROUND; lastTickSecond = -1;
+  roundBase = 0; roundBonusTotal = 0;
   const round = ROUNDS[roundIdx];
   timeLeft = round.seconds;
   $("hud-round").textContent = (roundIdx + 1) + " / " + ROUNDS.length;
   $("hud-score").textContent = score;
-  $("hud-found").textContent = 0;
+  $("hud-found").textContent = "0 / " + ROUND_SETS[roundIdx].size;
   $("hud-time").textContent = timeLeft;
   $("timerfill").style.width = "100%";
   $("timerbar").classList.remove("low");
   $("found-list").innerHTML = "";
   $("feedback").textContent = "Find a word!";
   $("feedback").className = "feedback";
+  updateStreakPill(); updateHintButton();
   renderTiles("");
   show("screen-game");
   const input = $("word-input");
@@ -301,10 +270,18 @@ function startRound(){
   clearInterval(timerId);
   timerId = setInterval(tick, 250);
 }
+function updateStreakPill(){
+  const pill = $("hud-streak");
+  pill.classList.toggle("hidden", streak < 2);
+  pill.querySelector("b").textContent = "×" + streak;
+}
+function updateHintButton(){
+  $("btn-hint").textContent = "💡 Hint −" + HINT_COST + " (" + hintsLeft + ")";
+  $("btn-hint").disabled = hintsLeft <= 0;
+}
 function renderTiles(current){
   const letters = ROUNDS[roundIdx].letters;
   const used = letterCounts(current.toUpperCase());
-  const pool = letterCounts(letters);
   $("tiles").innerHTML = letters.split("").map(ch => {
     const isUsed = used[ch] > 0;
     if (isUsed) used[ch]--;
@@ -318,6 +295,7 @@ function tick(){
   $("hud-time").textContent = t;
   $("timerfill").style.width = Math.max(0, timeLeft / round.seconds * 100) + "%";
   $("timerbar").classList.toggle("low", timeLeft <= 10);
+  if (t <= 5 && t >= 1 && t !== lastTickSecond){ lastTickSecond = t; sndTick(); }
   if (timeLeft <= 0){ clearInterval(timerId); endRound(); }
 }
 function submitWord(raw){
@@ -325,7 +303,9 @@ function submitWord(raw){
   const input = $("word-input");
   const fb = $("feedback");
   function reject(msg){
+    streak = 0; updateStreakPill();
     fb.textContent = msg; fb.className = "feedback bad";
+    sndReject();
     input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
   }
   if (!word) return;
@@ -333,45 +313,78 @@ function submitWord(raw){
   if (!/^[a-z]+$/.test(word)) return reject("Letters only, please.");
   if (!canForm(word, ROUNDS[roundIdx].letters)) return reject("“" + word.toUpperCase() + "” can't be built from these letters.");
   if (foundThisRound.has(word)) return reject("You already found “" + word.toUpperCase() + "”.");
-  if (!DICTIONARY.has(word)) return reject("“" + word.toUpperCase() + "” isn't in our word list.");
-  const pts = pointsFor(word);
-  score += pts;
-  foundThisRound.add(word); foundAll.push(word);
+  if (!ROUND_SETS[roundIdx].has(word)) return reject("“" + word.toUpperCase() + "” isn't a word in our list.");
+  streak++;
+  const base = pointsFor(word);
+  const sBonus = streakBonus(streak);
+  const lBonus = word.length >= LONG_WORD_LEN ? LONG_WORD_BONUS : 0;
+  const pts = base + sBonus + lBonus;
+  score += pts; roundBase += base; roundBonusTotal += sBonus + lBonus;
+  foundThisRound.add(word); foundAll.push(word); foundPts.push(pts);
   $("hud-score").textContent = score;
-  $("hud-found").textContent = foundThisRound.size;
-  fb.textContent = "✓ " + word.toUpperCase() + "  +" + pts + " points!";
-  fb.className = "feedback good";
+  $("hud-found").textContent = foundThisRound.size + " / " + ROUND_SETS[roundIdx].size;
+  updateStreakPill();
+  let msg = "✓ " + word.toUpperCase() + "  +" + pts + " points!";
+  if (lBonus) msg = "⭐ LONG WORD! " + word.toUpperCase() + "  +" + pts + " points (+" + lBonus + " long-word bonus)";
+  else if (sBonus) msg += "  🔥 streak ×" + streak + " (+" + sBonus + " bonus)";
+  fb.textContent = msg;
+  fb.className = "feedback " + (lBonus ? "epic" : "good");
+  if (lBonus) sndLong(); else sndAccept();
   const chip = document.createElement("span");
-  chip.className = "chip"; chip.innerHTML = word + "<small>+" + pts + "</small>";
+  chip.className = "chip" + (lBonus ? " epic" : "");
+  chip.innerHTML = word + "<small>+" + pts + "</small>";
   $("found-list").appendChild(chip);
   input.value = ""; renderTiles("");
 }
+function useHint(){
+  const fb = $("feedback");
+  const input = $("word-input");
+  if (hintsLeft <= 0){ fb.textContent = "No hints left this round."; fb.className = "feedback bad"; return; }
+  const candidates = [...ROUND_SETS[roundIdx]].filter(w => w.length >= 4 && !foundThisRound.has(w));
+  if (!candidates.length){ fb.textContent = "Nothing left to hint — you found them all!"; fb.className = "feedback good"; return; }
+  const word = candidates[Math.floor(Math.random() * candidates.length)];
+  const cost = Math.min(HINT_COST, score);
+  score -= cost; hintsLeft--;
+  $("hud-score").textContent = score;
+  updateHintButton();
+  fb.textContent = "💡 Still hiding: " + word.toUpperCase() + " — type it to score (−" + cost + " pts)";
+  fb.className = "feedback";
+  input.focus();
+}
 function endRound(){
   const words = [...foundThisRound];
-  const roundPts = words.reduce((s, w) => s + pointsFor(w), 0);
+  const roundPts = roundBase + roundBonusTotal;
+  const total = ROUND_SETS[roundIdx].size;
+  const pct = total ? Math.round(words.length / total * 1000) / 10 : 0;
   if (roundIdx < ROUNDS.length - 1){
+    sndRound();
     $("round-title").textContent = "Round " + (roundIdx + 1) + " complete!";
     $("round-score").textContent = "+" + roundPts;
-    $("round-detail").textContent = "You found " + words.length + " word" + (words.length === 1 ? "" : "s") +
-      " from " + ROUNDS[roundIdx].letters + ". Total score so far: " + score + ".";
+    $("round-detail").textContent = "You found " + words.length + " of " + total + " possible words (" + pct + "%)" +
+      " from " + ROUNDS[roundIdx].letters + " — " + roundBase + " base points + " + roundBonusTotal +
+      " bonus. Total score so far: " + score + ".";
     $("round-words").textContent = words.length ? words.map(w => w.toUpperCase()).join(" · ") : "No words this round — the next letters are fresh!";
     show("screen-round");
     $("btn-next").focus();
   } else {
+    sndFinal();
+    const allPct = Math.round(foundAll.length / TOTAL_WORDS * 1000) / 10;
     $("final-score").textContent = score;
     $("final-grade").textContent = gradeFor(score);
-    $("final-detail").textContent = "You found " + foundAll.length + " words across " + ROUNDS.length + " rounds.";
-    $("final-words").innerHTML = foundAll.map(w =>
-      '<span class="chip">' + w + "<small>+" + pointsFor(w) + "</small></span>").join("");
-    /* Show a few findable words the player missed, as a replay hook. */
-    const missed = [];
-    for (const round of ROUNDS){
-      for (const w of DICTIONARY){
-        if (w.length >= 5 && canForm(w, round.letters) && !foundAll.includes(w)) missed.push(w);
-        if (missed.length >= 6) break;
+    $("final-detail").textContent = "You found " + foundAll.length + " of " + TOTAL_WORDS +
+      " possible words (" + allPct + "%) across " + ROUNDS.length + " rounds.";
+    $("final-words").innerHTML = foundAll.map((w, i) =>
+      '<span class="chip">' + w + "<small>+" + foundPts[i] + "</small></span>").join("");
+    /* Show a few findable words the player missed, longest first —
+       those are the valuable ones, as a replay hook. */
+    const missedAll = [];
+    for (let r = 0; r < ROUNDS.length; r++){
+      for (const w of ROUND_SETS[r]){
+        if (w.length >= 5 && !foundAll.includes(w)) missedAll.push(w);
       }
-      if (missed.length >= 6) break;
     }
+    missedAll.sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+    const missed = missedAll.slice(0, 6);
     $("final-missed").textContent = missed.length
       ? "Still hiding in there: " + missed.map(w => w.toUpperCase()).join(", ") + " — can you beat that next run?"
       : "";
@@ -382,10 +395,17 @@ function endRound(){
 function nextRound(){ roundIdx++; startRound(); }
 
 /* ================= Wiring ================= */
-$("btn-start").addEventListener("click", startGame);
+$("btn-start").addEventListener("click", () => { ac(); startGame(); });
 $("btn-next").addEventListener("click", nextRound);
 $("btn-again").addEventListener("click", startGame);
 $("btn-enter").addEventListener("click", () => { submitWord($("word-input").value); $("word-input").focus(); });
+$("btn-hint").addEventListener("click", useHint);
+$("btn-sound").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("btn-sound").textContent = soundOn ? "🔊" : "🔇";
+  if (soundOn) sndAccept();
+  $("word-input").focus();
+});
 $("play-form").addEventListener("submit", e => { e.preventDefault(); submitWord($("word-input").value); });
 $("word-input").addEventListener("input", e => renderTiles(e.target.value));
 /* Enter must work even where form submission is blocked (e.g. sandboxed
@@ -398,7 +418,7 @@ document.addEventListener("keydown", e => {
   /* If a button has focus, Enter already fires its click — don't also
      run the same action here, or it would happen twice. */
   if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
-  if (!$("screen-title").classList.contains("hidden") && e.key === "Enter"){ e.preventDefault(); startGame(); }
+  if (!$("screen-title").classList.contains("hidden") && e.key === "Enter"){ e.preventDefault(); ac(); startGame(); }
   else if (!$("screen-game").classList.contains("hidden") && e.key === "Enter"){ e.preventDefault(); submitWord($("word-input").value); }
   else if (!$("screen-round").classList.contains("hidden") && e.key === "Enter"){ e.preventDefault(); nextRound(); }
   else if (!$("screen-final").classList.contains("hidden") && (e.key === "r" || e.key === "R")){ startGame(); }

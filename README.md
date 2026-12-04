@@ -10,8 +10,10 @@ LEXICON — how many real words are hiding inside one big word? An original Engl
 
 1. Title screen → click **Start Game** (or press `Enter`).
 2. Each round shows its letter tiles at the top. Type a word in the box and press `Enter` (or click **Enter ↵**). The tiles light up as you type so you can see which letters you are using.
-3. A guess is rejected — with the reason shown, and no point penalty — if it is too short, uses a letter that is not available (or uses one more times than it appears), repeats a word you already found, or is not in the game's word list.
-4. After 3 rounds you get a final score and grade, every word you found, and a few longer words that were still hiding. Press `R` or **Play Again** to replay the exact same letters and beat your score.
+3. A guess is rejected — with the reason shown, and no point penalty — if it is too short, uses a letter that is not available (or uses one more times than it appears), repeats a word you already found, or is not a real English word. The built-in word lists are complete for each round's letters: every real word that can be built from them counts (273 words hide in CREATION, 318 in TRIANGLE, 154 in SUNLIGHT — 745 in all).
+4. Finding words back to back builds a **streak**: from the 3rd word in a row, each word adds a growing streak bonus (+3, +6, +9, … up to +15). A rejected guess resets the streak. Words of 7+ letters earn a **+15 long-word bonus** on top.
+5. Stuck? The **Hint** button (3 per round) reveals a word that is still hiding, for 20 points.
+6. After each round you see how many of that round's possible words you found, as a count and a percentage. After 3 rounds you get a final score and grade, every word you found, and the longest words that were still hiding. Press `R` or **Play Again** to replay the exact same letters and beat your score.
 
 Worked example, from the title screen: with the letters **CREATION**, ✓ REACTION, CAT and TRAIN all count — but ✗ NATION does not, because it needs two N's and there is only one. Each word counts only once.
 
@@ -21,13 +23,14 @@ Worked example, from the title screen: with the letters **CREATION**, ✓ REACTI
 | 2     | TRIANGLE | 60 s |
 | 3     | SUNLIGHT | 60 s |
 
-- **Points = word length × word length** (3 letters = 9, 5 = 25, 6 = 36, the full 8/9-letter word = 64/81), so hunting longer words pays off fast.
+- **Points = word length × word length** (3 letters = 9, 5 = 25, 6 = 36, the full 8-letter word = 64), plus streak bonuses (up to +15 a word) and a +15 bonus for words of 7+ letters — so hunting longer words, without breaking your streak, pays off fast.
 - **Grades:** S ≥ 700 · A ≥ 500 · B ≥ 350 · C ≥ 200 · D below 200.
 
 ## What makes it worth playing
 
 - **Same game for everyone:** the 3 letter sets are fixed, curated, and played in the same order by every player. There are no dice and no random letters — nothing about a run is luck.
-- **Same word list for everyone:** guesses are checked against one built-in dictionary, identical for all players.
+- **Same word list for everyone — and a complete one:** guesses are checked against a built-in word list that contains every real English word each round's letters can form, identical for all players. No more "that IS a word!" rejections: if it can be built and it is real, it scores.
+- **Momentum matters:** streak and long-word bonuses reward fluent runs, hints trade points for progress when you are stuck, and the found/total counter after every round turns "how many words are hiding?" into a number you can chase on the next run.
 - **Cheating is rejected by construction:** duplicate words, words that reuse a letter more times than it appears, and words needing letters that are not there are all turned away by the letter-count check.
 - Scoring depends only on vocabulary and typing speed, and the "still hiding" reveal at the end gives every run a reason to play again.
 
@@ -36,9 +39,9 @@ Worked example, from the title screen: with the letters **CREATION**, ✓ REACTI
 The four PNGs in `screenshots/` (1280×800, first by name is the cover) are real captures of the game running in a desktop browser, taken by driving the actual game:
 
 1. `01-title.png` — open `game/index.html` and capture the title screen without pressing anything.
-2. `02-round-in-progress.png` — start the game, submit CREATION, REACTION, CAT and TRAIN (score 162), then type `creat` into the box so the letter tiles light up, and capture.
-3. `03-round-summary.png` — let round 1 end (or call the game's own end-of-round step) and capture the "Round 1 complete!" summary.
-4. `04-final-score.png` — play rounds 2 and 3 (e.g. TRIANGLE, INTEGRAL, ALERT, then SUNLIGHT, SLIGHT, HUSTLING) to the final screen (479 points, grade B) and capture it.
+2. `02-round-in-progress.png` — start the game, submit CREATION, REACTION, CAT and TRAIN (score 201, including the long-word and streak bonuses), then type `creat` into the box so the letter tiles light up, and capture.
+3. `03-round-summary.png` — let round 1 end (or call the game's own end-of-round step) and capture the "Round 1 complete!" summary (4 of 273 possible words, 1.5%).
+4. `04-final-score.png` — play rounds 2 and 3 (e.g. TRIANGLE, INTEGRAL, ALERT, then SUNLIGHT, SLIGHT, HUSTLING) to the final screen (584 points, grade A; 10 of 745 possible words) and capture it.
 
 ## Run it
 
